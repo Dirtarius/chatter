@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Chatter</title>
+  <style>
+    :root {
+      --ink: #1c1712;
+      --ink-soft: #5c5146;
+      --paper: #f4eee4;
+      --paper-2: #fbf7f0;
+      --rule: #e3d8c8;
+      --amber: #c4491d;
+      --amber-deep: #8c3012;
+      --pine: #1e4a3e;
+      --pine-soft: #e4f0eb;
+      --warn: #7a4e10;
+      --warn-bg: #f8ecd2;
+      --danger: #8d2a22;
+      --danger-bg: #f8e4df;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      --shadow: 0 16px 40px rgba(48, 28, 10, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 400px at 10% -10%, rgba(196, 73, 29, 0.08), transparent 50%),
+        linear-gradient(180deg, #f7f2e9 0%, #efe6d6 100%);
+    }
+    button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 22px 14px;
+      border-bottom: 2px solid var(--amber);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(247, 242, 233, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; gap: 12px; align-items: center; min-width: 220px; }
+    .mark {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--ink); position: relative; flex: none;
+    }
+    .mark::before {
+      content: ""; position: absolute; left: 7px; right: 7px; top: 17px; height: 1.5px;
+      background: var(--amber); transform: rotate(-16deg);
+    }
+    .mark::after {
+      content: ""; position: absolute; width: 8px; height: 8px;
+      border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+      right: 5px; bottom: 5px; transform: rotate(40deg);
+    }
+    h1 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 0; letter-spacing: -0.03em; }
+    .tagline { margin: 0; color: var(--ink-soft); font-size: 13px; }
+    .modes { display: flex; gap: 6px; flex: 1; overflow: auto; }
+    .modes button, .chip {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .modes button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper-2);
+    }
+    .header-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--pine); color: var(--pine);
+      background: var(--pine-soft); border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; letter-spacing: 0.02em;
+    }
+    .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--pine); display: block; }
+    .lang { display: flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+    .lang button { border: 0; background: transparent; padding: 6px 10px; }
+    .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 300px;
+      min-height: calc(100vh - 78px);
+    }
+    .nav, .sources { padding: 18px 16px 28px; }
+    .nav { border-right: 1px solid var(--rule); }
+    .sources { border-left: 1px solid var(--rule); }
+    main { padding: 18px 22px 24px; display: flex; flex-direction: column; min-width: 0; }
+    h2 {
+      font-family: var(--serif); font-weight: 500; font-size: 18px; margin: 18px 0 8px;
+    }
+    .nav h2:first-child { margin-top: 0; }
+    .hint { color: var(--ink-soft); font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+    .file {
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
+    }
+    .file strong { display: block; font-size: 14px; }
+    .file span { color: var(--ink-soft); font-size: 12px; }
+    .ghost, .primary, .texty {
+      border-radius: 999px; padding: 8px 14px;
+    }
+    .ghost { background: transparent; border: 1px solid var(--ink); }
+    .primary { background: var(--amber); color: #fffaf6; border: 1px solid var(--amber-deep); }
+    .primary:disabled, .ghost:disabled { opacity: 0.55; cursor: progress; }
+    .texty { background: transparent; border: 0; color: var(--ink-soft); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    textarea, select, .note-name {
+      width: 100%; border: 1px solid var(--rule); background: var(--paper-2);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
+    .banner {
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+      background: var(--warn-bg); color: var(--warn); line-height: 1.45;
+    }
+    .banner.bad { background: var(--danger-bg); color: var(--danger); }
+    .stage { flex: 1; }
+    .empty {
+      font-family: var(--serif); font-size: 28px; line-height: 1.25;
+      letter-spacing: -0.03em; max-width: 18em; margin: 28px 0;
+    }
+    .msg { padding: 14px 0; border-top: 1px solid var(--rule); }
+    .who {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink-soft); margin-bottom: 6px;
+    }
+    .msg p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+    .composer { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--paper-2); border: 1px solid var(--rule); border-radius: 16px;
+      padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+    }
+    .card header { position: static; background: transparent; border: 0; padding: 0; backdrop-filter: none; display: block; }
+    .card h3 { margin: 0 0 6px; font-size: 14px; }
+    .score { color: var(--ink-soft); font-size: 12px; }
+    .excerpt { font-family: var(--serif); font-size: 15px; line-height: 1.4; margin: 8px 0 0; }
+    .model {
+      border: 1px solid var(--rule); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; background: var(--paper-2);
+    }
+    .model.selected { border-color: var(--ink); }
+    .model .name { font-weight: 600; }
+    .meta { color: var(--ink-soft); font-size: 12px; line-height: 1.4; margin: 4px 0 8px; }
+    .badge {
+      display: inline-block; font-size: 11px; letter-spacing: 0.04em;
+      border-radius: 999px; padding: 2px 7px; background: var(--pine-soft); color: var(--pine); margin-right: 4px;
+    }
+    .progress { height: 4px; background: var(--rule); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress b { display: block; height: 100%; background: var(--amber); }
+    .about { font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+    .about strong { color: var(--ink); font-weight: 600; }
+    .drop-flag {
+      display: none; margin: 0 0 10px; padding: 10px; border: 1.5px dashed var(--amber);
+      border-radius: 12px; text-align: center; color: var(--amber-deep);
+    }
+    body.dropping .drop-flag { display: block; }
+    .speed { color: var(--ink-soft); font-size: 12px; margin-top: 8px; }
+    @media (max-width: 980px) {
+      header { flex-wrap: wrap; }
+      .brand { min-width: 0; }
+      .modes { order: 3; width: 100%; }
+      .shell { display: flex; flex-direction: column; }
+      main { order: 1; }
+      .nav { order: 2; border-right: 0; border-top: 1px solid var(--rule); }
+      .sources { order: 3; border-left: 0; border-top: 1px solid var(--rule); }
+      .empty { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div>
+        <h1>Chatter</h1>
+        <p class="tagline" id="tagline"></p>
+      </div>
+    </div>
+    <nav class="modes" id="modes" aria-label="Modes"></nav>
+    <div class="header-tools">
+      <span class="pill"><i></i><span id="pill"></span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-en" data-lang="en">EN</button>
+        <button type="button" id="lang-nl" data-lang="nl">NL</button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="nav" id="nav"></aside>
+    <main>
+      <div id="banner"></div>
+      <div class="drop-flag" id="drop-flag"></div>
+      <div class="stage" id="stage"></div>
+      <form class="composer" id="composer">
+        <div id="options"></div>
+        <textarea id="draft"></textarea>
+        <div class="row">
+          <button class="primary" type="submit" id="go"></button>
+          <button class="ghost" type="button" id="new-chat"></button>
+        </div>
+      </form>
+    </main>
+    <aside class="sources" id="sources"></aside>
+  </div>
+  <script>
+    const state = {
+      locale: "en",
+      strings: { en: {}, nl: {} },
+      status: null,
+      docs: [],
+      mode: "chat",
+      messages: [],
+      draft: "",
+      tone: "formal",
+      direction: "en-nl",
+      grounded: true,
+      documentId: "",
+      busy: false,
+      error: "",
+      sources: [],
+      result: null,
+      noteOpen: false,
+      noteDraft: "",
+      noteName: ""
+    };
+
+    const MODES = ["chat", "summarize", "rewrite", "translate"];
+
+    function t(key, vars) {
+      const bundle = state.strings[state.locale] || state.strings.en || {};
+      const fallback = state.strings.en || {};
+      let raw = bundle[key] || fallback[key] || key;
+      if (vars) {
+        for (const [name, value] of Object.entries(vars)) {
+          raw = raw.split("{" + name + "}").join(String(value));
+        }
+      }
+      return raw;
+    }
+
+    function h(tag, props, children) {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(props || {})) {
+        if (value == null || value === false) continue;
+        if (key === "class") node.className = value;
+        else if (key === "text") node.textContent = value;
+        else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2).toLowerCase(), value);
+        else node.setAttribute(key, value === true ? "" : value);
+      }
+      for (const child of children || []) {
+        if (child == null) continue;
+        node.append(child.nodeType ? child : document.createTextNode(String(child)));
+      }
+      return node;
+    }
+
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+    function formatBytes(n) {
+      const units = ["B", "KB", "MB", "GB"];
+      let value = Number(n) || 0;
+      let i = 0;
+      while (value >= 1024 && i < units.length - 1) { value /= 1024; i += 1; }
+      const digits = value >= 10 || i === 0 ? 0 : 1;
+      return value.toFixed(digits) + " " + units[i];
+    }
+
+    async function api(path, options) {
+      const response = await fetch(path, Object.assign({
+        headers: { "Content-Type": "application/json", "Accept": "application/json" }
+      }, options || {}));
+      let data = {};
+      try { data = await response.json(); } catch (err) { data = {}; }
+      if (!response.ok) {
+        const error = new Error(data.message || t("failed"));
+        error.code = data.error;
+        throw error;
+      }
+      return data;
+    }
+
+    function toBase64(bytes) {
+      let bin = "";
+      const chunk = 0x4000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function refresh() {
+      const [status, docs] = await Promise.all([
+        api("/api/status"),
+        api("/api/documents")
+      ]);
+      state.status = status;
+      state.docs = docs.documents || [];
+      state.locale = status.locale || state.locale;
+      state.grounded = status.grounded !== false;
+      document.documentElement.lang = state.locale;
+    }
+
+    function renderModes() {
+      const nav = document.getElementById("modes");
+      clear(nav);
+      for (const mode of MODES) {
+        nav.append(h("button", {
+          type: "button",
+          text: t(mode),
+          "aria-pressed": state.mode === mode ? "true" : "false",
+          onclick: () => setMode(mode)
+        }));
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.error = "";
+      state.result = null;
+      renderAll();
+    }
+
+    function renderBanner() {
+      const host = document.getElementById("banner");
+      clear(host);
+      const lines = [];
+      if (state.error) lines.push({ text: state.error, bad: true });
+      if (state.status && state.status.mock) lines.push({ text: t("rehearsal") });
+      if (state.status && state.status.search === "hashing" && state.docs.length) lines.push({ text: t("wordIndex") });
+      if (state.status && state.status.selection && state.status.selection.warning) {
+        lines.push({ text: state.status.selection.warning });
+      }
+      if (state.result && state.result.warning) lines.push({ text: state.result.warning });
+      const last = state.messages[state.messages.length - 1];
+      if (state.mode === "chat" && last && last.warning) lines.push({ text: last.warning });
+      const seen = new Set();
+      for (const line of lines) {
+        if (!line.text || seen.has(line.text)) continue;
+        seen.add(line.text);
+        host.append(h("div", { class: "banner" + (line.bad ? " bad" : ""), text: line.text, role: line.bad ? "alert" : "status" }));
+      }
+      document.getElementById("drop-flag").textContent = t("drop");
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("stage");
+      clear(stage);
+      if (state.mode === "chat") {
+        if (!state.messages.length) {
+          stage.append(h("p", { class: "empty", text: t("emptyChat") }));
+          return;
+        }
+        for (const message of state.messages) {
+          const block = h("article", { class: "msg" }, [
+            h("div", { class: "who", text: message.role === "user" ? t("you") : t("assistant") }),
+            h("p", { text: message.content })
+          ]);
+          if (message.speed) block.append(h("div", { class: "speed", text: t("speed", { n: message.speed }) }));
+          if (message.role === "assistant") {
+            block.append(h("button", { class: "texty", type: "button", text: t("copy"), onclick: () => copyText(message.content) }));
+          }
+          stage.append(block);
+        }
+        return;
+      }
+      const hints = { summarize: "summarizeHint", rewrite: "rewriteHint", translate: "translateHint" };
+      stage.append(h("p", { class: "hint", text: t(hints[state.mode]) }));
+      if (state.busy) {
+        stage.append(h("p", { text: t("thinking") }));
+        return;
+      }
+      if (state.result) {
+        stage.append(h("article", { class: "msg" }, [
+          h("div", { class: "who", text: t("assistant") }),
+          h("p", { text: state.result.answer }),
+          state.result.tokensPerSecond ? h("div", { class: "speed", text: t("speed", { n: state.result.tokensPerSecond }) }) : null,
+          h("button", { class: "texty", type: "button", text: t("copy"), onclick: () => copyText(state.result.answer) })
+        ]));
+      }
+    }
+
+    function renderOptions() {
+      const host = document.getElementById("options");
+      clear(host);
+      if (state.mode === "chat") {
+        const label = h("label", { class: "row" }, [
+          h("input", {
+            type: "checkbox",
+            checked: state.grounded ? "checked" : null,
+            onchange: async (event) => {
+              state.grounded = event.target.checked;
+              try {
+                state.status = await api("/api/settings", { method: "POST", body: JSON.stringify({ grounded: state.grounded }) });
+              } catch (err) { state.error = err.message; }
+              renderBanner();
+            }
+          }),
+          h("span", { text: t("grounded") })
+        ]);
+        host.append(label, h("p", { class: "hint", text: t("groundedHelp") }));
+      } else if (state.mode === "summarize") {
+        const select = h("select", {
+          id: "doc-pick",
+          onchange: (event) => { state.documentId = event.target.value; }
+        }, [
+          h("option", { value: "", text: t("pastedText") })
+        ]);
+        for (const doc of state.docs) {
+          const option = h("option", { value: doc.id, text: doc.name });
+          if (doc.id === state.documentId) option.selected = true;
+          select.append(option);
+        }
+        host.append(h("label", { class: "hint", text: t("whichDoc") }), select);
+      } else if (state.mode === "rewrite") {
+        host.append(choiceRow(t("tone"), ["formal", "friendly", "shorter"], state.tone, (value) => { state.tone = value; }));
+      } else if (state.mode === "translate") {
+        host.append(choiceRow(t("direction"), [
+          ["en-nl", "toDutch"],
+          ["nl-en", "toEnglish"]
+        ], state.direction, (value) => { state.direction = value; }));
+      }
+    }
+
+    function choiceRow(label, items, current, onPick) {
+      const row = h("div", { class: "row" }, [h("span", { class: "hint", text: label })]);
+      for (const item of items) {
+        const value = Array.isArray(item) ? item[0] : item;
+        const key = Array.isArray(item) ? item[1] : item;
+        row.append(h("button", {
+          type: "button",
+          class: "chip",
+          text: t(key),
+          "aria-pressed": current === value ? "true" : "false",
+          onclick: () => { onPick(value); renderOptions(); }
+        }));
+      }
+      return row;
+    }
+
+    function renderSources() {
+      const host = document.getElementById("sources");
+      clear(host);
+      host.append(h("h2", { text: t("sources") }));
+      const sources = state.mode === "chat"
+        ? (state.messages.length ? state.sources : [])
+        : (state.result ? state.result.sources || [] : []);
+      if (!sources.length) {
+        host.append(h("p", { class: "hint", text: t("sourcesEmpty") }));
+        return;
+      }
+      for (const source of sources) {
+        host.append(h("article", { class: "card" }, [
+          h("h3", { text: "[" + source.n + "] " + source.docName }),
+          h("div", { class: "score", text: source.score != null ? String(source.score) : "" }),
+          h("p", { class: "excerpt", text: source.text })
+        ]));
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("nav");
+      clear(nav);
+      nav.append(h("h2", { text: t("library") }));
+      nav.append(h("p", { class: "hint", text: state.docs.length ? t("documents", { n: state.docs.length }) : t("emptyLibrary") }));
+      if (state.docs.length) {
+        const list = h("ul", { class: "file-list" });
+        for (const doc of state.docs) {
+          list.append(h("li", { class: "file" }, [
+            h("div", {}, [
+              h("strong", { text: doc.name }),
+              h("span", { text: doc.chars + " · " + (doc.added || "").slice(0, 10) })
+            ]),
+            h("button", { class: "texty", type: "button", text: t("delete"), onclick: () => removeDoc(doc.id) })
+          ]));
+        }
+        nav.append(list);
+      }
+      const file = h("input", { type: "file", multiple: "true", accept: ".pdf,.docx,.txt,.md,.markdown,.text", hidden: "true" });
+      file.addEventListener("change", () => importFiles(file.files));
+      nav.append(h("div", { class: "row" }, [
+        h("button", { class: "ghost", type: "button", text: t("importFiles"), onclick: () => file.click() }),
+        h("button", { class: "ghost", type: "button", text: t("pasteNote"), onclick: () => { state.noteOpen = !state.noteOpen; renderNav(); } }),
+        file
+      ]));
+      if (!state.docs.length) {
+        nav.append(h("p", { class: "hint", text: t("sampleHelp") }));
+        nav.append(h("button", { class: "primary", type: "button", text: t("sample"), onclick: loadSample }));
+      }
+      if (state.noteOpen) {
+        nav.append(h("div", { class: "card" }, [
+          h("input", {
+            class: "note-name",
+            value: state.noteName,
+            placeholder: t("noteName"),
+            oninput: (event) => { state.noteName = event.target.value; }
+          }),
+          h("textarea", {
+            text: state.noteDraft,
+            oninput: (event) => { state.noteDraft = event.target.value; }
+          }),
+          h("button", { class: "primary", type: "button", text: t("saveNote"), onclick: saveNote })
+        ]));
+        const area = nav.querySelector(".card textarea");
+        if (area) area.value = state.noteDraft;
+        const name = nav.querySelector(".note-name");
+        if (name) name.value = state.noteName;
+      }
+
+      nav.append(h("h2", { text: t("model") }));
+      const status = state.status;
+      if (!status) return;
+      const ram = status.ramGb == null ? t("ramUnknown") : t("ram") + " " + status.ramGb + " GB";
+      nav.append(h("p", { class: "hint", text: ram }));
+      if (status.selection) nav.append(h("p", { class: "hint", text: status.selection.reason }));
+      if (!status.engineInstalled && !status.mock) {
+        const job = (status.jobs || {}).engine;
+        nav.append(h("p", { class: "hint", text: job && job.status === "running" ? t("installWorking") : t("engineMissing") }));
+        if (job && job.status === "running") nav.append(progressBar(job));
+        else nav.append(h("button", { class: "ghost", type: "button", text: t("installEngine"), onclick: installEngine }));
+        if (job && job.error) nav.append(h("p", { class: "hint", text: job.error }));
+      }
+      for (const model of status.models || []) nav.append(modelCard(model));
+      if (!status.selection.automatic) {
+        nav.append(h("button", { class: "texty", type: "button", text: t("useRecommended"), onclick: () => chooseModel("auto") }));
+      }
+      const emb = status.embedding;
+      nav.append(h("h2", { text: t("embedTitle") }));
+      nav.append(h("p", { class: "hint", text: t("embedBody") }));
+      if (emb) nav.append(modelCard({
+        id: emb.id,
+        name: emb.name,
+        parameters: emb.quant,
+        license: emb.license,
+        bytes: emb.bytes,
+        downloaded: emb.downloaded,
+        selected: false,
+        recommended: false,
+        selectable: false
+      }));
+
+      nav.append(h("h2", { text: t("aboutTitle") }));
+      const about = h("div", { class: "about" });
+      about.append(h("p", { text: t("joke") }));
+      about.append(h("p", {}, [h("strong", { text: t("disclaimer") })]));
+      about.append(h("p", { text: t("privacy") }));
+      nav.append(about);
+    }
+
+    function progressBar(job) {
+      const total = job.total || 0;
+      const ratio = total ? Math.min(1, job.done / total) : 0;
+      const bar = h("div", { class: "progress" }, [h("b")]);
+      bar.firstChild.style.width = Math.round(ratio * 100) + "%";
+      const label = total ? t("bytesOf", { done: formatBytes(job.done), total: formatBytes(total) }) : formatBytes(job.done);
+      return h("div", {}, [bar, h("div", { class: "meta", text: label })]);
+    }
+
+    function modelCard(model) {
+      const job = (state.status.jobs || {})[model.id];
+      const card = h("article", { class: "model" + (model.selected ? " selected" : "") });
+      const title = h("div", { class: "name", text: model.name });
+      card.append(title);
+      const badges = h("div");
+      if (model.recommended) badges.append(h("span", { class: "badge", text: t("recommended") }));
+      if (model.selected) badges.append(h("span", { class: "badge", text: t("inUse") }));
+      if (model.downloaded) badges.append(h("span", { class: "badge", text: t("downloaded") }));
+      card.append(badges);
+      card.append(h("p", { class: "meta", text: [model.parameters, model.quant, model.license, formatBytes(model.bytes)].filter(Boolean).join(" · ") }));
+      if (job && job.status === "running") {
+        card.append(h("p", { class: "meta", text: t("downloading", { name: model.name }) }));
+        card.append(progressBar(job));
+      } else if (job && job.status === "error") {
+        card.append(h("p", { class: "meta", text: job.error || t("checksum") }));
+        card.append(h("button", { class: "ghost", type: "button", text: t("retry"), onclick: () => downloadModel(model.id) }));
+      } else if (!model.downloaded) {
+        card.append(h("button", { class: "ghost", type: "button", text: t("download"), onclick: () => downloadModel(model.id) }));
+      } else if (model.selectable !== false && !model.selected) {
+        card.append(h("button", { class: "ghost", type: "button", text: t("useModel"), onclick: () => chooseModel(model.id) }));
+      }
+      return card;
+    }
+
+    function updateLabels() {
+      document.getElementById("tagline").textContent = t("tagline");
+      document.getElementById("pill").textContent = t("offline");
+      const go = document.getElementById("go");
+      const labels = { chat: "send", summarize: "summarizeAction", rewrite: "draft", translate: "translateAction" };
+      go.textContent = state.busy ? t("thinking") : t(labels[state.mode]);
+      go.disabled = state.busy;
+      const draft = document.getElementById("draft");
+      draft.placeholder = state.mode === "chat" ? t("placeholderChat") : t("placeholderPaste");
+      draft.disabled = state.busy;
+      const fresh = document.getElementById("new-chat");
+      fresh.textContent = t("newChat");
+      fresh.hidden = state.mode !== "chat";
+      document.getElementById("lang-en").setAttribute("aria-pressed", state.locale === "en" ? "true" : "false");
+      document.getElementById("lang-nl").setAttribute("aria-pressed", state.locale === "nl" ? "true" : "false");
+    }
+
+    function renderAll() {
+      renderModes();
+      renderNav();
+      renderBanner();
+      renderStage();
+      renderOptions();
+      renderSources();
+      updateLabels();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        state.error = t("failed");
+        renderBanner();
+      }
+    }
+
+    async function importFiles(fileList) {
+      state.error = "";
+      try {
+        for (const file of fileList) {
+          const lower = file.name.toLowerCase();
+          let body;
+          if (/\.(txt|md|markdown|text)$/.test(lower)) {
+            body = { name: file.name, text: await file.text() };
+          } else {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            body = { name: file.name, dataBase64: toBase64(bytes) };
+          }
+          await api("/api/documents", { method: "POST", body: JSON.stringify(body) });
+        }
+        await refresh();
+      } catch (err) {
+        state.error = err.code === "unsupported" ? t("unsupported") : err.code === "empty" ? t("emptyFile") : err.message;
+      }
+      renderAll();
+    }
+
+    async function saveNote() {
+      const text = state.noteDraft.trim();
+      if (!text) return;
+      const name = (state.noteName || t("noteName")).trim();
+      const finalName = name.toLowerCase().endsWith(".md") ? name : name + ".md";
+      try {
+        await api("/api/documents", { method: "POST", body: JSON.stringify({ name: finalName, text }) });
+        state.noteDraft = "";
+        state.noteName = "";
+        state.noteOpen = false;
+        state.error = "";
+        await refresh();
+      } catch (err) {
+        state.error = err.message;
+      }
+      renderAll();
+    }
+
+    async function removeDoc(id) {
+      try {
+        await api("/api/documents/" + id, { method: "DELETE" });
+        if (state.documentId === id) state.documentId = "";
+        await refresh();
+      } catch (err) {
+        state.error = err.message;
+      }
+      renderAll();
+    }
+
+    async function loadSample() {
+      state.busy = true;
+      updateLabels();
+      try {
+        await api("/api/examples", { method: "POST", body: "{}" });
+        await refresh();
+        state.mode = "chat";
+        state.draft = t("askSample");
+        document.getElementById("draft").value = state.draft;
+        state.error = "";
+      } catch (err) {
+        state.error = err.message;
+      } finally {
+        state.busy = false;
+      }
+      renderAll();
+    }
+
+    async function downloadModel(id) {
+      try {
+        state.status = await api("/api/download", { method: "POST", body: JSON.stringify({ id }) });
+        state.error = "";
+      } catch (err) {
+        state.error = err.message;
+      }
+      renderAll();
+      watchJobs();
+    }
+
+    async function installEngine() {
+      try {
+        state.status = await api("/api/engine", { method: "POST", body: "{}" });
+        state.error = "";
+      } catch (err) {
+        state.error = err.message;
+      }
+      renderAll();
+      watchJobs();
+    }
+
+    async function chooseModel(id) {
+      try {
+        state.status = await api("/api/settings", { method: "POST", body: JSON.stringify({ modelId: id }) });
+        state.error = "";
+      } catch (err) {
+        state.error = err.message;
+      }
+      renderAll();
+    }
+
+    let pollTimer = null;
+    function watchJobs() {
+      if (pollTimer) return;
+      pollTimer = setInterval(async () => {
+        try {
+          state.status = await api("/api/status");
+        } catch (err) {
+          return;
+        }
+        renderNav();
+        renderBanner();
+        const jobs = state.status.jobs || {};
+        const running = Object.values(jobs).some((job) => job.status === "running");
+        if (!running) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }, 700);
+    }
+
+    async function submit(event) {
+      event.preventDefault();
+      if (state.busy) return;
+      const text = document.getElementById("draft").value.trim();
+      const needsText = state.mode !== "summarize" || !state.documentId;
+      if (needsText && !text) return;
+      state.busy = true;
+      state.error = "";
+      updateLabels();
+      const payload = {
+        mode: state.mode,
+        text: text,
+        locale: state.locale,
+        grounded: state.grounded,
+        tone: state.tone,
+        direction: state.direction,
+        documentId: state.mode === "summarize" ? state.documentId : null
+      };
+      try {
+        if (state.mode === "chat") {
+          const history = state.messages.map((message) => ({ role: message.role, content: message.content }));
+          payload.history = history;
+          state.messages.push({ role: "user", content: text });
+          state.draft = "";
+          document.getElementById("draft").value = "";
+          renderStage();
+          const result = await api("/api/ask", { method: "POST", body: JSON.stringify(payload) });
+          state.messages.push({
+            role: "assistant",
+            content: result.answer,
+            warning: result.warning,
+            speed: result.tokensPerSecond
+          });
+          state.sources = result.sources || [];
+          state.result = null;
+        } else {
+          const result = await api("/api/ask", { method: "POST", body: JSON.stringify(payload) });
+          state.result = result;
+          state.sources = result.sources || [];
+        }
+      } catch (err) {
+        state.error = err.message;
+        if (state.mode === "chat" && state.messages.length && state.messages[state.messages.length - 1].role === "user") {
+          state.messages.pop();
+          state.draft = text;
+          document.getElementById("draft").value = text;
+        }
+      } finally {
+        state.busy = false;
+      }
+      renderAll();
+    }
+
+    document.getElementById("composer").addEventListener("submit", submit);
+    document.getElementById("draft").addEventListener("input", (event) => { state.draft = event.target.value; });
+    document.getElementById("draft").addEventListener("keydown", (event) => {
+      if (state.mode === "chat" && event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        document.getElementById("composer").requestSubmit();
+      }
+    });
+    document.getElementById("new-chat").addEventListener("click", () => {
+      state.messages = [];
+      state.sources = [];
+      state.result = null;
+      state.error = "";
+      renderAll();
+    });
+    for (const button of document.querySelectorAll(".lang button")) {
+      button.addEventListener("click", async () => {
+        const locale = button.getAttribute("data-lang");
+        state.locale = locale;
+        try {
+          state.status = await api("/api/settings", { method: "POST", body: JSON.stringify({ locale }) });
+        } catch (err) {
+          state.error = err.message;
+        }
+        if (state.draft === (state.strings.en || {}).askSample || state.draft === (state.strings.nl || {}).askSample) {
+          state.draft = t("askSample");
+          document.getElementById("draft").value = state.draft;
+        }
+        renderAll();
+      });
+    }
+    document.addEventListener("dragover", (event) => { event.preventDefault(); document.body.classList.add("dropping"); });
+    document.addEventListener("dragleave", (event) => {
+      if (event.target === document.body || event.target === document.documentElement) {
+        document.body.classList.remove("dropping");
+      }
+    });
+    document.addEventListener("drop", (event) => {
+      event.preventDefault();
+      document.body.classList.remove("dropping");
+      if (event.dataTransfer && event.dataTransfer.files.length) importFiles(event.dataTransfer.files);
+    });
+
+    async function boot() {
+      try {
+        state.strings = await api("/api/strings");
+        await refresh();
+      } catch (err) {
+        state.error = err.message || "The desk did not open.";
+      }
+      const draft = document.getElementById("draft");
+      draft.value = state.draft;
+      renderAll();
+      const jobs = (state.status && state.status.jobs) || {};
+      if (Object.values(jobs).some((job) => job.status === "running")) watchJobs();
+    }
+    boot();
+  </script>
+</body>
+</html>

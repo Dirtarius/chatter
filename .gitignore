@@ -1,0 +1,32 @@
+# Model weights are downloaded, never committed.
+*.gguf
+*.gguf.part
+*.bin
+!mobile/assets/**
+
+# Local desks
+.chatter/
+**/.chatter/
+**/models/weights/
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+.venv/
+venv/
+
+# Node / Expo (also covered under mobile/.gitignore)
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Native build output
+*.jks
+*.keystore
+*.mobileprovision
+
+# OS / logs
+.DS_Store
+*.log

@@ -1,0 +1,33 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Desktop unit tests
+        run: python3 -m unittest discover -s desktop/tests -t desktop
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install without native llama.rn binaries
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+      - name: Logic tests
+        working-directory: mobile
+        run: npm test
+      - name: Typecheck
+        working-directory: mobile
+        run: npm run typecheck
