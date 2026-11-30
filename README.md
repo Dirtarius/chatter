@@ -2,6 +2,10 @@
 
 Kills the chatter. Keeps the conversation.
 
+## Status
+
+The desktop app is tested and working. The phone app (Expo / React Native) is untested on real devices and emulators. Contributions are welcome.
+
 Some people can talk for forty-five minutes without saying a thing, then glance over when the drinks arrive. A per-token bill is that person. The meter runs while the model chats, and you are the one who pays for the round. Chatter leaves him at home.
 
 One download. Then the model lives on the phone, the radio can be off, and there is no account to bill.
