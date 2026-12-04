@@ -2,6 +2,10 @@
 
 Kills the chatter. Keeps the conversation.
 
+## Why I made this
+
+This is my first time publishing a project like this. I built Chatter for myself: I use it to cut down on token costs. For simpler everyday tasks, all it needs is my laptop's own power, and my content stays mine.
+
 ## Status
 
 The desktop app is tested and working. The phone app (Expo / React Native) is untested on real devices and emulators. Contributions are welcome.
